@@ -1,0 +1,8 @@
+# Build output
+build/
+
+# Launch video render leftovers
+launch/preview-*.png
+
+# macOS
+.DS_Store

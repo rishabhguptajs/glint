@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Glint launch film</title>
+<style>
+@font-face { font-family: "NY"; src: url("file:///System/Library/Fonts/NewYork.ttf"); font-weight: 100 1000; }
+@font-face { font-family: "NY"; src: url("file:///System/Library/Fonts/NewYorkItalic.ttf"); font-style: italic; font-weight: 100 1000; }
+:root { --ink: #1d1c1a; --paper: #f3efe6; --coral: #ff5c3d; --coral2: #ff9442; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(1400px 900px at 50% 40%, #f8f5ee 0%, #f1ece2 60%, #ebe5d9 100%); }
+#grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: multiply; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.abs { position: absolute; will-change: transform, opacity; }
+.serif { font-family: "NY", "New York", Georgia, serif; }
+
+/* Title */
+#title { left: 0; right: 0; top: 380px; text-align: center; }
+#title div { font-family: "NY", Georgia, serif; font-size: 112px; line-height: 1.08; letter-spacing: -2.5px; font-weight: 400; }
+#title em { font-style: italic; color: #b2401f; }
+
+/* Captions */
+.caption { left: 0; right: 0; text-align: center; top: 92px; font-family: "NY", Georgia, serif; font-size: 52px; letter-spacing: -1px; opacity: 0; }
+.caption em { font-style: italic; }
+
+/* Pill */
+#pill { left: 0; top: 0; height: 66px; border-radius: 33px; background: rgba(22,22,26,.94);
+  box-shadow: 0 18px 50px rgba(30,20,10,.28), inset 0 1px 0 rgba(255,255,255,.12); overflow: hidden; }
+#pill .row { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; white-space: nowrap; }
+.logo { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--coral), var(--coral2));
+  box-shadow: 0 0 16px rgba(255,92,61,.55); display: grid; place-items: center; }
+.ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: rgba(255,255,255,.55); }
+.ico.on { background: rgba(255,255,255,.13); color: #fff; }
+.ico svg, .logo svg { width: 19px; height: 19px; }
+.sep { width: 1px; height: 26px; background: rgba(255,255,255,.12); margin: 0 4px; }
+#recBtn { height: 42px; padding: 0 20px; border-radius: 21px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px;
+  background: linear-gradient(135deg, var(--coral), var(--coral2)); box-shadow: 0 4px 18px rgba(255,92,61,.5); }
+#recBtn i { width: 9px; height: 9px; border-radius: 50%; background: #fff; display: inline-block; }
+#pCount { font-size: 18px; color: rgba(255,255,255,.6); font-weight: 500; }
+#pCount b { font-size: 28px; color: var(--coral2); margin-left: 6px; font-weight: 700; width: 20px; display: inline-block; }
+#pRec { font-size: 18px; }
+#pRec .dot { width: 11px; height: 11px; border-radius: 50%; background: #ff453a; box-shadow: 0 0 0 5px rgba(255,69,58,.25); }
+#timer { font-family: "SF Mono", Menlo, monospace; font-size: 19px; min-width: 64px; }
+#pRec .stop { height: 40px; padding: 0 16px; border-radius: 20px; background: #fff; color: #111; font-weight: 600; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+#pRec .stop i { width: 10px; height: 10px; background: #111; border-radius: 2px; display: inline-block; }
+
+/* Canvas (backdrop) */
+#canvas { border-radius: 30px; overflow: hidden; box-shadow: 0 40px 90px rgba(40,25,10,.25); }
+#canvas div { position: absolute; inset: 0; }
+#bgEmber { background: linear-gradient(135deg, #ff5a36, #ff2d87 55%, #7b2bff); }
+#bgOcean { background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #1e1b4b); }
+#bgDusk  { background: linear-gradient(135deg, #1e1b4b, #7c3aed 55%, #f472b6); }
+#canvas .glow { background: radial-gradient(1200px 900px at 0% 0%, rgba(255,255,255,.25), rgba(255,255,255,0) 60%); }
+
+/* Window */
+#win { left: 0; top: 0; width: 1280px; height: 760px; border-radius: 16px; background: #fff; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(40,25,10,.22), 0 0 0 1px rgba(0,0,0,.06); transform-origin: 50% 50%; }
+#bar { height: 52px; background: #f6f5f3; border-bottom: 1px solid #e8e6e1; display: flex; align-items: center; padding: 0 20px; gap: 9px; position: relative; z-index: 2; }
+#bar i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+#bar span { position: absolute; left: 0; right: 0; text-align: center; font-size: 15px; color: #8a8780; font-weight: 500; }
+#view { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; overflow: hidden; }
+#doc { position: absolute; left: 0; top: 0; width: 1280px; height: 708px; padding: 64px 110px; transform-origin: 0 0; }
+#doc h1 { font-family: "NY", Georgia, serif; font-size: 54px; font-weight: 500; letter-spacing: -1px; margin-bottom: 30px; }
+#doc p { font-size: 27px; line-height: 1.6; color: #3b3935; margin-bottom: 18px; white-space: nowrap; }
+#doc .line { height: 14px; border-radius: 7px; background: #ecebe7; margin: 22px 0; }
+#sel { border-radius: 4px; padding: 2px 0; }
+#key { left: 0; top: 0; padding: 14px 22px; border-radius: 16px; background: rgba(18,18,22,.9); color: #fff; font-size: 30px; font-weight: 600; letter-spacing: 2px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
+/* Camera bubble */
+#cam { width: 200px; height: 200px; border-radius: 50%; overflow: hidden; border: 5px solid #fff;
+  box-shadow: 0 16px 40px rgba(0,0,0,.28); background: linear-gradient(160deg, #d9c9b6, #a98f7a); }
+#cam svg { width: 100%; height: 100%; display: block; }
+
+/* Cursor + ripple */
+#cursor { left: 0; top: 0; width: 34px; height: 46px; z-index: 50; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+#ripple { left: 0; top: 0; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; border: 3px solid rgba(255,92,61,.9); background: rgba(255,92,61,.15); z-index: 49; }
+
+/* Share */
+#share { left: 0; top: 0; height: 58px; padding: 0 26px; border-radius: 16px; background: #16161a; color: #fff; display: flex; align-items: center; gap: 12px;
+  font-size: 20px; font-weight: 600; box-shadow: 0 14px 34px rgba(30,20,10,.25); }
+#share b { font-size: 24px; }
+#toast { left: 0; top: 0; padding: 12px 20px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 18px; font-weight: 500;
+  box-shadow: 0 14px 34px rgba(30,20,10,.18); display: flex; gap: 10px; align-items: center; }
+#toast i { width: 20px; height: 20px; border-radius: 50%; background: #2fbf71; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 13px; }
+
+/* End card */
+#end { left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#end img { width: 220px; height: 220px; }
+#endName { font-family: "NY", Georgia, serif; font-size: 150px; letter-spacing: -4px; line-height: 1; margin-top: 10px; }
+#endSub { font-family: "NY", Georgia, serif; font-style: italic; font-size: 40px; color: #5b574f; margin-top: 18px; }
+#endTag { margin-top: 34px; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #8a8478; font-weight: 600; }
+#endTag span { color: #b2401f; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title" class="abs">
+    <div id="t1">Screen recordings</div>
+    <div id="t2">that look <em>finished.</em></div>
+  </div>
+
+  <div id="cap1" class="abs caption">It zooms in on whatever you <em>select.</em></div>
+  <div id="cap2" class="abs caption">Then frames it, <em>beautifully.</em></div>
+  <div id="cap3" class="abs caption">Ready for 𝕏 in <em>one click.</em></div>
+
+  <div id="canvas" class="abs">
+    <div id="bgEmber"></div><div id="bgOcean"></div><div id="bgDusk"></div><div class="glow"></div>
+  </div>
+
+  <div id="win" class="abs">
+    <div id="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>launch-notes.md</span></div>
+    <div id="view">
+      <div id="doc">
+        <h1>Shipping Glint</h1>
+        <p>We wanted a screen recorder that feels calm, fast and native.</p>
+        <p><span id="sel">Every recording gets auto‑zoom, a smooth cursor and a frame.</span></p>
+        <p>No accounts. No uploads. No watermark. Just press ⌥⇧R.</p>
+        <div class="line" style="width: 92%"></div>
+        <div class="line" style="width: 78%"></div>
+        <div class="line" style="width: 85%"></div>
+        <div class="line" style="width: 60%"></div>
+      </div>
+    </div>
+  </div>
+  <div id="cam" class="abs">
+    <svg viewBox="0 0 200 200"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e1cf"/><stop offset="1" stop-color="#e7c3a6"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#e9dccd"/>
+      <circle cx="100" cy="82" r="36" fill="url(#sk)"/>
+      <path d="M100 46c-22 0-38 14-38 34 0 4 1 7 2 10 6-14 18-20 36-20s30 6 36 20c1-3 2-6 2-10 0-20-16-34-38-34z" fill="#3a2a22"/>
+      <path d="M38 200c4-42 30-64 62-64s58 22 62 64z" fill="#2f2f36"/>
+    </svg>
+  </div>
+  <div id="key" class="abs">⌘ C</div>
+
+  <div id="pill" class="abs">
+    <div class="row" id="pIdle">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.6 4.6 2.4 7.4 10 10-7.6 2.6-9.4 5.4-10 10-.6-4.6-2.4-7.4-10-10 7.6-2.6 9.4-5.4 10-10z"/></svg></div>
+      <div class="sep"></div>
+      <div class="ico on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div>
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></div>
+      <div class="sep"></div>
+      <div class="ico on"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 17v4" stroke="currentColor" stroke-width="2"/></svg></div>
+      <div class="ico on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div>
+      <div class="ico on"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M17 10l5-3v10l-5-3z"/></svg></div>
+      <div class="sep"></div>
+      <div id="recBtn"><i></i>Record</div>
+    </div>
+    <div class="row" id="pCount">Recording in <b id="cnum">3</b></div>
+    <div class="row" id="pRec"><span class="dot"></span><span id="timer">00:00</span><div class="stop"><i></i>Stop</div></div>
+  </div>
+
+  <div id="share" class="abs"><b>𝕏</b>Share</div>
+  <div id="toast" class="abs"><i>✓</i>Copied. Ready to post.</div>
+
+  <div id="end" class="abs">
+    <img id="endIcon" src="icon.png">
+    <div id="endName">Glint</div>
+    <div id="endSub">Beautiful screen recordings for macOS.</div>
+    <div id="endTag">Free <span>·</span> Open source</div>
+  </div>
+
+  <div id="ripple" class="abs"></div>
+  <svg id="cursor" class="abs" viewBox="0 0 17 23"><path d="M1.5 1.5v16.6l4-3.8 2.9 6.6 3-1.3-2.8-6.4h5.6z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div id="grain"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;     // ease in-out cubic
+const out = x => 1 - Math.pow(1 - x, 3);                                        // ease out cubic
+const quint = x => 1 - Math.pow(1 - x, 5);
+const back = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+/** fade in over [a,b], out over [c,d] */
+const fade = (t, a, b, c = 1e9, d = 1e9) => out(seg(t, a, b)) * (1 - io(seg(t, c, d)));
+const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+function place(el, x, y, s = 1, o = 1, extra = '') {
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s}) ${extra}`;
+  el.style.opacity = o;
+}
+
+const W = 1920, H = 1080, WW = 1280, WH = 760;
+const selStart = () => { const r = $('sel').getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2 }; };
+const selEnd = () => { const r = $('sel').getBoundingClientRect(); return { x: r.right, y: r.top + r.height / 2 }; };
+
+function render(t) {
+  // ---------- Title ----------
+  const tOut = io(seg(t, 2.55, 3.05));
+  $('t1').style.opacity = out(seg(t, .25, 1.05)) * (1 - tOut);
+  $('t1').style.transform = `translateY(${lerp(28, 0, quint(seg(t, .25, 1.2))) - 24 * tOut}px)`;
+  $('t2').style.opacity = out(seg(t, .75, 1.55)) * (1 - tOut);
+  $('t2').style.transform = `translateY(${lerp(28, 0, quint(seg(t, .75, 1.7))) - 24 * tOut}px)`;
+
+  // ---------- Pill ----------
+  const pill = $('pill');
+  const pw = t < 4.25 ? 640 : lerp(lerp(640, 330, io(seg(t, 4.2, 4.45))), 300, io(seg(t, 5.5, 5.75)));
+  pill.style.width = pw + 'px';
+  const pIn = seg(t, 3.0, 3.55), pMove = io(seg(t, 5.7, 6.4)), pOut = seg(t, 10.55, 10.9);
+  const px = lerp(W / 2, 1690, pMove), py = lerp(H / 2, 74, pMove);
+  const ps = lerp(lerp(1.24, 1.32, quint(pIn)), .85, pMove);
+  place(pill, px - pw / 2, py - 33 + lerp(14, 0, quint(pIn)), ps, out(pIn) * (1 - pOut));
+  pill.style.transformOrigin = '50% 50%';
+  $('pIdle').style.opacity = 1 - seg(t, 4.2, 4.32);
+  $('pCount').style.opacity = seg(t, 4.3, 4.42) * (1 - seg(t, 5.5, 5.62));
+  $('pRec').style.opacity = seg(t, 5.6, 5.75);
+  const n = t < 4.75 ? 3 : t < 5.15 ? 2 : 1;
+  $('cnum').textContent = n;
+  const nk = ((t - 4.35) % .4) / .4;
+  $('cnum').style.transform = `scale(${t > 4.35 && t < 5.55 ? lerp(1.35, 1, out(clamp(nk * 2.5))) : 1})`;
+  const el = Math.max(0, t - 5.65);
+  $('timer').textContent = '00:' + String(Math.floor(el)).padStart(2, '0');
+  const press = seg(t, 4.05, 4.12) * (1 - seg(t, 4.12, 4.3));
+  $('recBtn').style.transform = `scale(${1 - .07 * press})`;
+
+  // ---------- Window + zoom ----------
+  const win = $('win');
+  const wIn = seg(t, 5.85, 6.6);
+  const polish = io(seg(t, 10.65, 11.6));
+  const finale = io(seg(t, 16.0, 16.5));
+
+  // canvas size: wide → tall (13.6–14.2) → wide (14.5–15.0)
+  const toTall = io(seg(t, 13.6, 14.25)) * (1 - io(seg(t, 14.55, 15.1)));
+  const cw = lerp(1440, 560, toTall), ch = lerp(810, 940, toTall);
+  const ccx = W / 2, ccy = lerp(lerp(610, 560, polish), 560, toTall);
+  const pad = lerp(64, 40, toTall);
+  const fitS = Math.min((cw - 2 * pad) / WW, (ch - 2 * pad) / WH);
+  const ws = lerp(1, fitS, polish);
+  const wcy = lerp(610, ccy, polish);
+  place(win, W / 2 - WW / 2, wcy - WH / 2 + lerp(46, 0, quint(wIn)), ws * (1 - .03 * finale), out(wIn) * (1 - finale));
+  win.style.borderRadius = lerp(16, 22, polish) + 'px';
+
+  const canvas = $('canvas');
+  const cIn = polish;
+  canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  place(canvas, ccx - cw / 2, ccy - ch / 2, lerp(1.06, 1, cIn) * (1 - .03 * finale), cIn * (1 - finale));
+  $('bgOcean').style.opacity = io(seg(t, 12.2, 12.8));
+  $('bgDusk').style.opacity = io(seg(t, 13.1, 13.7));
+
+  // zoom on selection
+  const zIn = io(seg(t, 7.55, 8.45)), zOut = io(seg(t, 9.95, 10.6));
+  const k = zIn * (1 - zOut);
+  const z = 1 + .42 * k;
+  const doc = $('doc'), s = $('sel');
+  const fx0 = WW / 2, fy0 = 708 / 2;
+  const fx1 = s.offsetLeft + s.offsetWidth / 2, fy1 = s.offsetTop + s.offsetHeight / 2;
+  const fx = lerp(fx0, fx1, k), fy = lerp(fy0, fy1, k);
+  doc.style.transform = `translate(${WW / 2 - fx * z}px, ${708 / 2 - fy * z}px) scale(${z})`;
+
+  // selection highlight
+  const selK = io(seg(t, 7.4, 8.2)) * (1 - seg(t, 9.9, 10.0));
+  const pct = (selK * 100).toFixed(2);
+  s.style.background = selK > 0 ? `linear-gradient(to right, rgba(255,124,82,.35) ${pct}%, transparent ${pct}%)` : 'none';
+
+  // camera bubble (bottom-left of the window, follows window scale)
+  const camK = seg(t, 6.4, 6.95);
+  const wr = win.getBoundingClientRect();
+  const camSize = 200 * ws;
+  place($('cam'), wr.left + 30 * ws, wr.bottom - camSize - 30 * ws, ws * (camK > 0 ? back(camK) : 0) * (1 - .03 * finale), Math.min(1, camK * 3) * (1 - finale));
+  $('cam').style.transformOrigin = '0 0';
+
+  // ⌘C
+  const kk = seg(t, 8.6, 8.8), kOut = seg(t, 9.45, 9.7);
+  place($('key'), wr.left + wr.width / 2 - 60, wr.bottom - 110, kk > 0 ? lerp(.85, 1, back(kk)) : .85, out(kk) * (1 - kOut));
+
+  // ---------- Captions ----------
+  $('cap1').style.opacity = fade(t, 6.6, 7.2, 9.9, 10.35);
+  $('cap1').style.transform = `translateY(${lerp(16, 0, quint(seg(t, 6.6, 7.4)))}px)`;
+  $('cap2').style.opacity = fade(t, 10.95, 11.5, 13.95, 14.35);
+  $('cap2').style.transform = `translateY(${lerp(16, 0, quint(seg(t, 10.95, 11.7)))}px)`;
+  $('cap3').style.opacity = fade(t, 14.4, 14.95, 16.0, 16.4);
+  $('cap3').style.transform = `translateY(${lerp(16, 0, quint(seg(t, 14.4, 15.1)))}px)`;
+
+  // ---------- Share ----------
+  const shIn = seg(t, 14.75, 15.2);
+  const shPress = seg(t, 15.5, 15.56) * (1 - seg(t, 15.56, 15.75));
+  const sh = $('share');
+  const shx = W / 2 - 70, shy = 1000 - 29;
+  place(sh, shx, shy + lerp(18, 0, quint(shIn)), (1 - .06 * shPress), out(shIn) * (1 - finale));
+  const toK = seg(t, 15.62, 15.9);
+  place($('toast'), W / 2 + 100, 1000 - 24 + lerp(10, 0, quint(toK)), 1, out(toK) * (1 - finale));
+
+  // ---------- Cursor ----------
+  let c = null, vis = 0;
+  if (t >= 3.3 && t < 4.65) {
+    const rb = center($('recBtn').getBoundingClientRect());
+    const m = io(seg(t, 3.35, 4.0));
+    c = { x: lerp(1560, rb.x, m) + 20 * Math.sin(m * Math.PI), y: lerp(930, rb.y, m) };
+    vis = seg(t, 3.3, 3.5) * (1 - seg(t, 4.4, 4.65));
+  } else if (t >= 6.6 && t < 10.9) {
+    const a = selStart(), b = selEnd();
+    const away = { x: wr.left + wr.width * .7, y: wr.top + wr.height * .78 };
+    if (t < 7.4) { const m = io(seg(t, 6.7, 7.35)); c = { x: lerp(1500, a.x, m), y: lerp(980, a.y, m) }; }
+    else if (t < 8.2) { const m = io(seg(t, 7.4, 8.2)); c = { x: lerp(a.x, b.x, m), y: a.y }; }
+    else if (t < 9.3) { c = b; }
+    else { const m = io(seg(t, 9.3, 9.85)); c = { x: lerp(b.x, away.x, m), y: lerp(b.y, away.y, m) }; }
+    vis = seg(t, 6.6, 6.8) * (1 - seg(t, 10.55, 10.9));
+  } else if (t >= 14.9 && t < 16.3) {
+    const sb = center(sh.getBoundingClientRect());
+    const m = io(seg(t, 14.95, 15.45));
+    c = { x: lerp(1500, sb.x, m), y: lerp(1060, sb.y + 4, m) };
+    vis = seg(t, 14.9, 15.1) * (1 - seg(t, 16.0, 16.3));
+  }
+  if (c) place($('cursor'), c.x - 2, c.y - 2, 1, vis); else $('cursor').style.opacity = 0;
+
+  // click ripples at 4.1, 9.85, 15.5
+  let rp = null;
+  for (const [tc, kind] of [[4.08, 'rec'], [9.88, 'doc'], [15.52, 'share']]) {
+    if (t >= tc && t < tc + .5 && c) rp = { k: (t - tc) / .5 };
+  }
+  if (rp && c) place($('ripple'), c.x, c.y, lerp(.3, 1.2, out(rp.k)), 1 - rp.k); else $('ripple').style.opacity = 0;
+
+  // ---------- End card ----------
+  const e1 = seg(t, 16.45, 17.1), e2 = seg(t, 16.75, 17.45), e3 = seg(t, 17.05, 17.75), e4 = seg(t, 17.4, 18.0);
+  $('end').style.opacity = t > 16.3 ? 1 : 0;
+  $('endIcon').style.opacity = out(e1);
+  $('endIcon').style.transform = `scale(${e1 > 0 ? lerp(.7, 1, back(e1)) : .7})`;
+  $('endName').style.opacity = out(e2);
+  $('endName').style.transform = `translateY(${lerp(22, 0, quint(e2))}px)`;
+  $('endSub').style.opacity = out(e3);
+  $('endSub').style.transform = `translateY(${lerp(16, 0, quint(e3))}px)`;
+  $('endTag').style.opacity = out(e4);
+}
+window.render = render;
+window.DURATION = 19.0;
+render(0);
+</script>
+</body>
+</html>
