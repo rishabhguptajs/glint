@@ -94,6 +94,7 @@ body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; color: 
 #endSub { font-family: "NY", Georgia, serif; font-style: italic; font-size: 40px; color: #5b574f; margin-top: 18px; }
 #endTag { margin-top: 34px; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #8a8478; font-weight: 600; }
 #endTag span { color: #b2401f; }
+#endUrl { margin-top: 14px; font-family: "SF Mono", Menlo, monospace; font-size: 22px; color: #3b3935; }
 </style>
 </head>
 <body>
@@ -162,6 +163,7 @@ body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; color: 
     <div id="endName">Glint</div>
     <div id="endSub">Beautiful screen recordings for macOS.</div>
     <div id="endTag">Free <span>·</span> Open source</div>
+    <div id="endUrl">github.com/rishabhguptajs/glint</div>
   </div>
 
   <div id="ripple" class="abs"></div>
@@ -326,6 +328,7 @@ function render(t) {
   $('endSub').style.opacity = out(e3);
   $('endSub').style.transform = `translateY(${lerp(16, 0, quint(e3))}px)`;
   $('endTag').style.opacity = out(e4);
+  $('endUrl').style.opacity = out(seg(t, 17.6, 18.2));
 }
 window.render = render;
 window.DURATION = 19.0;

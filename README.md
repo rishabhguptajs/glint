@@ -43,8 +43,8 @@ Everything happens locally. There are no accounts, uploads, watermarks or analyt
 ## Build and install
 
 ```bash
-git clone <this repo>
-cd Glint
+git clone https://github.com/rishabhguptajs/glint.git
+cd glint
 ./scripts/make-signing-cert.sh   # once, optional but recommended (see below)
 ./build.sh --install             # builds Glint.app and copies it to /Applications
 open /Applications/Glint.app
