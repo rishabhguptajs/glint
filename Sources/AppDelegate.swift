@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Glint")
+        statusItem.button?.image = PixelBall.menuBarImage("Glint")
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -103,13 +103,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let b = statusItem?.button else { return }
         switch p {
         case .recording:
-            b.image = NSImage(systemSymbolName: "record.circle.fill", accessibilityDescription: "Recording")
+            b.image = PixelBall.menuBarImage("Recording")
             b.contentTintColor = .systemRed
         case .paused:
             b.image = NSImage(systemSymbolName: "pause.circle.fill", accessibilityDescription: "Paused")
             b.contentTintColor = .systemYellow
         default:
-            b.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Glint")
+            b.image = PixelBall.menuBarImage("Glint")
             b.contentTintColor = nil
         }
     }

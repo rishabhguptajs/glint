@@ -4,6 +4,24 @@ import AppKit
 let out = CommandLine.arguments[1]
 try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
 
+// The logo, a 14×14 pixel ball (same grid as PixelBall in Sources/Theme.swift): # is the ball, o is the glint.
+let ball = [
+    "....######....",
+    "..##########..",
+    ".############.",
+    ".##oo########.",
+    "##oo##########",
+    "##o###########",
+    "##############",
+    "##############",
+    "##############",
+    "##############",
+    ".############.",
+    ".############.",
+    "..##########..",
+    "....######....",
+]
+
 func draw(_ px: Int) -> Data {
     let s = CGFloat(px)
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4,
@@ -14,46 +32,26 @@ func draw(_ px: Int) -> Data {
     let r = NSRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
     let body = NSBezierPath(roundedRect: r, xRadius: r.width * 0.225, yRadius: r.width * 0.225)
 
-    // base
-    NSGradient(colors: [NSColor(srgbRed: 0.10, green: 0.10, blue: 0.13, alpha: 1),
-                        NSColor(srgbRed: 0.03, green: 0.03, blue: 0.045, alpha: 1)])!.draw(in: body, angle: -90)
-    // warm glow
-    NSGraphicsContext.saveGraphicsState()
-    body.addClip()
-    let glow = NSGradient(colors: [NSColor(srgbRed: 1, green: 0.40, blue: 0.22, alpha: 0.55), NSColor(srgbRed: 1, green: 0.4, blue: 0.2, alpha: 0)])!
-    glow.draw(fromCenter: NSPoint(x: r.midX, y: r.midY - r.height * 0.05), radius: 0,
-              toCenter: NSPoint(x: r.midX, y: r.midY - r.height * 0.05), radius: r.width * 0.62, options: [])
-    NSGraphicsContext.restoreGraphicsState()
-
-    // ring
-    let ringR = r.width * 0.27
-    let ring = NSBezierPath(ovalIn: NSRect(x: r.midX - ringR, y: r.midY - ringR, width: ringR * 2, height: ringR * 2))
-    ring.lineWidth = r.width * 0.045
-    NSColor.white.withAlphaComponent(0.92).setStroke()
-    ring.stroke()
-
-    // record dot
-    let dotR = r.width * 0.15
-    let dot = NSBezierPath(ovalIn: NSRect(x: r.midX - dotR, y: r.midY - dotR, width: dotR * 2, height: dotR * 2))
-    NSGradient(colors: [NSColor(srgbRed: 1, green: 0.62, blue: 0.28, alpha: 1), NSColor(srgbRed: 1, green: 0.32, blue: 0.22, alpha: 1)])!
-        .draw(in: dot, angle: -60)
-
-    // sparkle glint
-    let c = NSPoint(x: r.midX + ringR * 0.95, y: r.midY + ringR * 0.95)
-    let a = r.width * 0.11, b = r.width * 0.025
-    let sp = NSBezierPath()
-    sp.move(to: NSPoint(x: c.x, y: c.y + a))
-    sp.curve(to: NSPoint(x: c.x + a, y: c.y), controlPoint1: NSPoint(x: c.x + b, y: c.y + b), controlPoint2: NSPoint(x: c.x + b, y: c.y + b))
-    sp.curve(to: NSPoint(x: c.x, y: c.y - a), controlPoint1: NSPoint(x: c.x + b, y: c.y - b), controlPoint2: NSPoint(x: c.x + b, y: c.y - b))
-    sp.curve(to: NSPoint(x: c.x - a, y: c.y), controlPoint1: NSPoint(x: c.x - b, y: c.y - b), controlPoint2: NSPoint(x: c.x - b, y: c.y - b))
-    sp.curve(to: NSPoint(x: c.x, y: c.y + a), controlPoint1: NSPoint(x: c.x - b, y: c.y + b), controlPoint2: NSPoint(x: c.x - b, y: c.y + b))
-    NSColor.white.setFill()
-    sp.fill()
-
-    // hairline edge
-    NSColor.white.withAlphaComponent(0.10).setStroke()
-    body.lineWidth = max(1, s / 512)
+    // Flat off-white tile with a hairline edge, so it still has a shape on white
+    NSColor(srgbRed: 0xF4 / 255, green: 0xF4 / 255, blue: 0xF2 / 255, alpha: 1).setFill()
+    body.fill()
+    NSColor.black.withAlphaComponent(0.14).setStroke()
+    body.lineWidth = max(1, s / 256)
     body.stroke()
+
+    // Whole-pixel cells keep the ball crisp; only the 16px icon is too small for that
+    let cell = px < 32 ? s * 0.8 * 0.72 / 14 : max(1, (s * 0.04).rounded())
+    let o = px < 32 ? (s - cell * 14) / 2 : ((s - cell * 14) / 2).rounded()
+    for (mark, color) in [("#" as Character, NSColor(srgbRed: 0xF0 / 255, green: 0x28 / 255, blue: 0x1E / 255, alpha: 1)), ("o", .white)] {
+        let path = NSBezierPath()
+        for (y, row) in ball.enumerated() {
+            for (x, c) in row.enumerated() where c == mark {
+                path.appendRect(NSRect(x: o + CGFloat(x) * cell, y: o + CGFloat(13 - y) * cell, width: cell, height: cell))
+            }
+        }
+        color.setFill()
+        path.fill()
+    }
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!

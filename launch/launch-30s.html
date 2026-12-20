@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Glint launch film (30s)</title>
+<!-- Every frame is a pure function of time: render(t). 120 BPM, so one beat is 0.5s and cuts land on beats.
+     Look: off-white, black, one red. Big type, plus one 160×90 grid of 12px pixels. No mock app screens and no gradients:
+     each feature is acted out by the type, a pixel cursor and the red pixel ball, and all shading is a 1-bit dither.
+     Rebuild (about 7 minutes; the WAV is throwaway):
+       node audio.mjs launch-30s.html /tmp/glint-30s.wav
+       node render.mjs --src launch-30s.html --samples 4 --workers 6 --audio /tmp/glint-30s.wav --out glint-launch-30s.mp4 -->
+<style>
+@font-face { font-family: "SFX"; src: url("file:///System/Library/Fonts/SFNS.ttf"); font-weight: 1 1000; font-stretch: 30% 150%; }
+:root { --l: #f4f4f2; --d: #111; --r: #f0281e; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--l); }
+body { font-family: "SFX", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+#stage, #shake { position: absolute; inset: 0; overflow: hidden; }
+#px { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; image-rendering: pixelated; }
+.abs { position: absolute; left: 0; top: 0; }
+.k { position: absolute; font-weight: 900; font-stretch: 72%; letter-spacing: -.035em; line-height: 1; white-space: nowrap; color: var(--d); }
+.k .w { display: inline-block; overflow: hidden; padding: .1em .05em .2em; margin: -.1em -.05em -.2em; vertical-align: top; }
+.k .i { display: inline-block; transform-origin: 0 100%; }
+.k .sp { display: inline-block; width: .24em; }
+.mid { left: 0; right: 0; text-align: center; }
+.lt { color: var(--l); }
+#dot { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+svg { display: block; }
+#num { left: 0; right: 0; top: 0; text-align: center; font-size: 430px; line-height: 1080px; color: #fff; }
+#cam { transform-origin: 0 0; width: 1920px; height: 1080px; }
+#hl { position: absolute; background: var(--r); }
+#cur { transform-origin: 0 0; }
+#key { width: 504px; height: 336px; background: var(--d); color: var(--l); display: grid; place-items: center; font-weight: 800; font-size: 210px; letter-spacing: .02em;
+  clip-path: polygon(0 36px,12px 36px,12px 12px,36px 12px,36px 0,468px 0,468px 12px,492px 12px,492px 36px,504px 36px,504px 300px,492px 300px,492px 324px,468px 324px,468px 336px,36px 336px,36px 324px,12px 324px,12px 300px,0 300px); }
+#url { left: 0; right: 0; text-align: center; top: 880px; }
+#url span { display: inline-block; font: 500 34px "SF Mono", Menlo, monospace; padding: 20px 38px; background: var(--d); color: var(--l); }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="px" width="160" height="90"></canvas><div id="shake">
+  <div class="k" id="h1" style="left:120px;top:110px;font-size:330px">Your screen</div>
+  <div class="k" id="h2" style="left:120px;top:405px;font-size:330px">recordings</div>
+  <div class="k" id="h3" style="left:120px;top:700px;font-size:330px;color:#92928f">look a little</div>
+  <div class="k lt" id="h4" style="left:120px;top:690px;font-size:370px">unfinished.</div>
+  <div class="k" id="meet" style="left:860px;top:300px;font-size:480px">Glint</div>
+  <div class="k mid" id="hit" style="top:90px;font-size:330px">Hit record.</div>
+
+  <div class="abs" id="cam"><div id="hl"></div>
+    <div class="k lt" id="z1" style="left:120px;top:405px;font-size:245px">Select something.</div></div>
+  <div class="k lt" id="z2" style="left:120px;top:170px;font-size:390px">It zooms</div>
+  <div class="k lt" id="z3" style="left:120px;top:530px;font-size:390px">right in.</div>
+  <div class="abs" id="key">⌘C</div>
+
+  <div class="k" id="c1" style="left:120px;top:70px;font-size:330px;color:#8b8b88">Shaky in.</div>
+  <div class="k lt" id="c2" style="left:120px;top:70px;font-size:330px">Smooth out.</div>
+
+  <div class="k" id="f1" style="left:120px;top:320px;font-size:212px">Add</div>
+  <div class="k" id="f2" style="left:120px;top:515px;font-size:212px">your face.</div>
+  <div class="k mid" id="f3" style="top:385px;font-size:270px">In any corner.</div>
+
+  <div id="cards"></div>
+
+  <div class="abs" id="stack" style="width:1920px;height:1080px;transform-origin:600px 480px">
+    <div class="k mid lt" id="w1" style="top:80px;font-size:310px">Free.</div>
+    <div class="k mid lt" id="w2" style="top:365px;font-size:310px">Open source.</div>
+    <div class="k mid lt" id="w3" style="top:650px;font-size:310px">No watermark.</div>
+  </div>
+  <div class="k" id="gl" style="left:860px;top:235px;font-size:480px">Glint</div>
+  <div class="k mid" id="tag" style="top:745px;font-size:62px;font-weight:650;letter-spacing:-.02em;font-stretch:88%">Beautiful screen recordings for macOS.</div>
+  <div class="abs" id="url"><span>github.com/rishabhguptajs/glint</span></div>
+
+  <div class="abs" id="dot"></div>
+  <div class="k" id="num" data-raw></div>
+  <div class="abs" id="cur"></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id), W = 1920, H = 1080, U = 12;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);              // ease-out-expo
+const ei = x => x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, 10 * x - 10); // ease-in-expo
+const io = x => x < .5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2;
+/** Signature spring: ~12% overshoot, peaks about 0.2s after `dt` = 0. */
+function spr(dt, f = 2.7, z = .56) {
+  if (dt <= 0) return 0;
+  const w = 2 * Math.PI * f, q = Math.sqrt(1 - z * z), a = w * q * dt;
+  return 1 - Math.exp(-z * w * dt) * (Math.cos(a) + z / q * Math.sin(a));
+}
+const T = (el, x, y, s = 1, o = 1, extra = '') => { el.style.transform = `translate(${x}px,${y}px) ${extra} scale(${s})`; el.style.opacity = o; };
+const show = (el, on) => { el.style.display = on ? '' : 'none'; return on; };
+const L = '#f4f4f2', K = '#111111', R = '#f0281e', G = '#8b8b88';
+
+// ---------- Sprites ----------
+const sprite = (rows, u, colors) => `<svg width="${rows[0].length * u}" height="${rows.length * u}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">` +
+  rows.map((r, y) => [...r].map((v, x) => colors[v] ? `<path class="p${v}" fill="${colors[v]}" d="M${x} ${y}h1v1h-1z"/>` : '').join('')).join('') + '</svg>';
+// The logo: a 14×14 pixel ball. The five light pixels are the glint.
+const BALL = ['....######....', '..##########..', '.############.', '.##oo########.', '##oo##########', '##o###########', '##############', '##############', '##############', '##############', '.############.', '.############.', '..##########..', '....######....'];
+$('dot').innerHTML = sprite(BALL, 200 / 14, { '#': R, o: '#fff' });
+$('dot').querySelectorAll('.po').forEach(e => e.insertAdjacentHTML('beforebegin', e.outerHTML.replace('#fff', R).replace('po', '')));
+const GL = [...$('dot').querySelectorAll('.po')].reverse(); // lights up bottom to top
+$('cur').innerHTML = sprite(['o...........', 'oo..........', 'o#o.........', 'o##o........', 'o###o.......', 'o####o......', 'o#####o.....', 'o######o....', 'o#######o...', 'o########o..', 'o#####ooooo.', 'o##o##o.....', 'o#o.o##o....', 'oo..o##o....', 'o....o##o...', '.....ooo....'], U, { '#': K, o: L });
+
+const CARDS = [['Backdrop.', 19.04, 19.85, 270], ['Padding.', 20, 20.36, 270], ['Roundness.', 20.5, 20.86, 250], ['Drop shadow.', 21, 21.82, 225], ['Finished.', 22.02, 22.78, 300],
+  ['Fits every|feed.', 23.02, 23.8, 250], ['LinkedIn|1:1', 24.02, 24.8, 190], ['TikTok|9:16', 25.02, 25.72, 165]];
+$('cards').innerHTML = CARDS.map(([s, , , f]) => s.split('|').map((x, i, a) => `<div class="k mid" style="font-size:${f}px;top:${(a.length > 1 ? 540 : 505) - f * .5 + (i - (a.length - 1) / 2) * f * .92}px">${x}</div>`).join('')).join('');
+let ci = 0; const cardEls = $('cards').children, cards = CARDS.map(([s, a, b]) => ({ a, b, els: s.split('|').map(() => cardEls[ci++]) }));
+
+// Split kinetic lines into masked words
+document.querySelectorAll('.k:not([data-raw])').forEach(el => {
+  el.innerHTML = el.textContent.split(' ').map(w => `<span class="w"><span class="i">${w}</span></span>`).join('<span class="sp"></span>');
+  el._i = [...el.querySelectorAll('.i')];
+});
+/** Kinetic line: words spring up through a mask at `a`, accelerate out at `b`. */
+function kin(el, t, a, b = 1e9, stag = .07) {
+  if (!show(el, t >= a && t < b + .3)) return;
+  el._i.forEach((n, i) => {
+    const p = spr(t - a - i * stag, 2.5, .62), q = ei(seg(t, b + i * .02, b + .2 + i * .02));
+    n.style.transform = `translateY(${(1 - p) * 125 - q * 130}%) rotate(${(1 - p) * 7}deg)`;
+  });
+}
+
+// ---------- 1-bit drawing on the pixel grid ----------
+const GW = 160, GH = 90, g = $('px').getContext('2d');
+const BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v => (v + .5) / 64);
+const thr = (x, y) => BAYER[(y & 7) * 8 + (x & 7)];
+const hash = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const fill = c => { g.fillStyle = c; g.fillRect(0, 0, GW, GH); };
+const light = s => { const lx = -.5 + .22 * Math.sin(s), ly = -.55 + .16 * Math.cos(s * .8); return [lx, ly, Math.sqrt(1 - Math.min(.9, lx * lx + ly * ly))]; };
+/** Run fn(x, y) over the cells in a box and paint those where it returns true. */
+function cells(x0, y0, x1, y1, color, fn) {
+  g.fillStyle = color;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(GH, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(GW, x1); x++) if (fn(x, y)) g.fillRect(x, y, 1, 1);
+}
+/** The ball, lit from the upper left. lit: paint the light side (on dark) or the shaded side (on light). */
+function sphere(cx, cy, rad, color, lit, spin) {
+  if (rad < 1) return;
+  const [lx, ly, lz] = light(spin);
+  cells(cx - rad, cy - rad, cx + rad, cy + rad, color, (x, y) => {
+    const X = (x - cx) / rad, Y = (y - cy) / rad, q = X * X + Y * Y;
+    if (q > 1) return false;
+    const l = Math.max(0, lx * X + ly * Y + lz * Math.sqrt(1 - q));
+    return (lit ? l * .95 : 1 - l * 1.14) > thr(x, y);
+  });
+}
+/** Dithered dissolve to `color`, spreading from (cx, cy) as k goes 0 → 1. */
+function dissolve(color, k, cx, cy) {
+  if (k <= 0) return;
+  if (k >= 1) return fill(color);
+  const far = Math.hypot(Math.max(cx, GW - cx), Math.max(cy, GH - cy)), front = k * (far + 34);
+  cells(0, 0, GW, GH, color, (x, y) => (front - Math.hypot(x - cx, y - cy)) / 34 > thr(x, y));
+}
+/** Dithered shockwave. */
+function wave(dt, cx, cy, size, color, len = .75) {
+  if (dt < 0 || dt > len) return;
+  const k = eo(dt / len), rr = size * .06 + size * k, w = 3 + size * .11 * k;
+  cells(0, 0, GW, GH, color, (x, y) => { const e = 1 - Math.abs(Math.hypot(x - cx, y - cy) - rr) / w; return e > 0 && e * (1 - dt / len) * 1.15 > thr(x, y); });
+}
+/** The ball as your webcam bubble: p is the corner shape (2 = circle, 5 = rounded square). */
+function face(cx, cy, rad, p, spin, look, wink) {
+  if (rad < 2) return;
+  cx = Math.round(cx); cy = Math.round(cy);
+  const u = rad > 14 ? 2 : 1, [lx, ly, lz] = light(spin), at = v => (Math.floor(v / u) + .5) * u / rad;
+  const c = clamp(1 - (p - 2) / 6, .5), inside = (X, Y) => Math.hypot(Math.max(Math.abs(X) - 1 + c, 0), Math.max(Math.abs(Y) - 1 + c, 0)) <= c - .02 && Math.max(Math.abs(X), Math.abs(Y)) <= 1;
+  cells(cx - rad, cy - rad, cx + rad, cy + rad, R, (x, y) => inside(at(x - cx), at(y - cy)));
+  cells(cx - rad, cy - rad, cx + rad, cy + rad, K, (x, y) => { if (!inside(at(x - cx), at(y - cy))) return false; const X = (x - cx) / rad, Y = (y - cy) / rad, s = p > 2.5 ? .8 : 1; const l = Math.max(0, (lx * X + ly * Y) * s + lz * Math.sqrt(Math.max(0, 1 - (X * X + Y * Y) * s))); return .72 - l * 1.25 > thr(x, y); });
+  cells(cx - rad, cy - rad, cx + rad, cy + rad, '#ffffff', (x, y) => {
+    const X = at(x - cx) - look * .09, Y = at(y - cy), e = Math.abs(X) - .3;
+    const shut = wink && X > 0;
+    if (Math.abs(e) < (shut ? .15 : .085) && Math.abs(Y + .14) < (shut ? .045 : .17)) return true;
+    const m = .46 - 1.5 * X * X; return Math.abs(X) < .38 && Y > m - .11 && Y < m + .03;
+  });
+}
+/** A card with stepped pixel corners, and a dithered drop shadow. */
+function card(w, h, r, shadow, color) {
+  const x0 = Math.round((GW - w) / 2), y0 = Math.round((GH - h) / 2), x1 = GW - x0, y1 = GH - y0;
+  if (shadow > 0) cells(0, 0, GW, GH, K, (x, y) => { const dx = Math.max(x0 + 4 - x, x - (x1 + 2), 0), dy = Math.max(y0 + 7 - y, y - (y1 + 4), 0); return (.95 - Math.hypot(dx, dy) / 9) * shadow > thr(x, y); });
+  cells(x0, y0, x1, y1, color, (x, y) => { const dx = Math.max(x0 + r - x - .5, x + .5 - (x1 - r), 0), dy = Math.max(y0 + r - y - .5, y + .5 - (y1 - r), 0); return Math.hypot(dx, dy) <= r; });
+  return [x0, y0, x1, y1];
+}
+
+// Cursor demo: one smooth curve, plus the same curve with hand jitter (px)
+const N = 260, P = Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return [140 + 1240 * u, 700 - 160 * Math.sin(u * Math.PI * 2.5)]; }), END = P[N];
+const RAWP = P.map(([x, y], i) => { const a = Math.min(1, (N - i) / 20); return [x + (Math.sin(i * .83) + Math.sin(i * .37 + 2)) * 20 * a, y + (Math.sin(i * .61 + 1) + Math.sin(i * 1.13)) * 38 * a]; });
+const at = (A, k) => { const f = clamp(k) * N, i = Math.min(N - 1, f | 0); return [lerp(A[i][0], A[i + 1][0], f - i), lerp(A[i][1], A[i + 1][1], f - i)]; };
+function tube(k, rad, spin) {
+  const n = Math.round(clamp(k) * N), [lx, ly, lz] = light(spin); if (!n) return;
+  cells(0, 30, GW, GH, R, (x, y) => {
+    let best = 1e9, X = 0, Y = 0;
+    for (let i = 0; i <= n; i += 2) { const dx = x - P[i][0] / U, dy = y - P[i][1] / U, d = dx * dx + dy * dy; if (d < best) { best = d; X = dx; Y = dy; } }
+    if (best > rad * rad) return false;
+    X /= rad; Y /= rad; return .25 + 1.05 * Math.max(0, lx * X + ly * Y + lz * Math.sqrt(1 - best / rad / rad)) > thr(x, y);
+  });
+}
+
+// ---------- Sound cues (audio.mjs reads these, so picture and sound share one clock) ----------
+window.CUES = [
+  ...[0, .5, 1].map(t => ({ t, k: 'hit' })), { t: 2, k: 'glitch' }, { t: 3.45, k: 'suck' },
+  { t: 4, k: 'impact' }, { t: 4.5, k: 'sparkle' }, { t: 6, k: 'whoosh' }, { t: 7, k: 'click' },
+  { t: 7.5, k: 'count' }, { t: 8, k: 'count' }, { t: 8.5, k: 'count' }, { t: 9, k: 'boom' },
+  { t: 10, k: 'swish' }, { t: 11, k: 'zoom' }, { t: 12, k: 'key' }, { t: 12.8, k: 'whoosh' },
+  { t: 13, k: 'scratch' }, { t: 14.5, k: 'zoom' }, { t: 15, k: 'click' }, { t: 15.5, k: 'click' },
+  { t: 16, k: 'pop' }, { t: 17, k: 'pop' }, { t: 17.5, k: 'pop' }, { t: 18, k: 'whoosh' }, { t: 18.5, k: 'swish' },
+  { t: 19, k: 'boom' }, { t: 20, k: 'pop' }, { t: 20.5, k: 'pop' }, { t: 21, k: 'pop' }, { t: 22, k: 'boom' }, { t: 23, k: 'swish' }, { t: 24, k: 'swish' }, { t: 25, k: 'swish' },
+  { t: 26, k: 'hit' }, { t: 26.5, k: 'hit' }, { t: 27, k: 'hit' }, { t: 27.45, k: 'suck' },
+  { t: 28, k: 'impact' }, { t: 28.5, k: 'sparkle' }, { t: 30.5, k: 'sparkle' },
+];
+window.DURATION = 32;
+window.BPM = 120;
+
+function render(t) {
+  const beat = Math.exp(-((t % .5) / .5) * 4);
+  // Impacts nudge the type, then settle (the pixel grid stays put)
+  let sx = 0, sy = 0;
+  for (const [h, a] of [[2, 12], [4, 16], [11, 10], [22, 10], [28, 16]]) if (t >= h && t < h + .5) { const d = t - h, e = a * Math.exp(-d * 11); sx += e * Math.sin(d * 75); sy += e * Math.cos(d * 62); }
+  $('shake').style.transform = `translate(${sx}px,${sy}px)`;
+
+  // ---------- Pixel grid. Shading steps at 15 fps, so the dots stay crisp ----------
+  const q = Math.floor(t * 15 + 1e-6) / 15, grow = a => spr(q - a + 1 / 15, 1.7, .62), gone = (a, b) => 1 - seg(q, a, b) ** 2;
+  fill(L);
+  if (t < 2) sphere(147, 66, 20 * grow(-.4) + 9 * grow(.45) + 11 * grow(.95), R, false, q * 1.3);
+  else if (t < 4) { // the ball, crudely: huge blocks, torn rows
+    fill(K);
+    const c = seg(t, 3.45, 3.95) ** 2, u = c > .75 ? 2 : c > .35 ? 4 : 8, f = Math.floor(t * 10), cx = lerp(112, 50, c), cy = lerp(30, 45, c), rad = lerp(38, 14.6, c), tear = 1 - c;
+    cells(0, 0, GW, GH, R, (x, y) => {
+      const by = Math.floor(y / u), off = hash(by * 7 + f) > .66 ? (hash(by + f * 3) - .5) * 44 * tear : 0, bx = Math.floor((x - off) / u);
+      return Math.hypot((bx + .5) * u - cx, (by + .5) * u - cy) < rad && hash(bx * 13 + by * 57 + f) > .16 * tear;
+    });
+  } else if (t < 9) {
+    if (t < 4.5) { fill(K); dissolve(L, eo(seg(q, 3.95, 4.5)), 50, 45); }
+    wave(t - 4, 50, 45, 120, R); wave(t - 7, 80, 58, 90, R); for (const c of [7.5, 8, 8.5]) wave(t - c, 80, 45, 100, R);
+  } else if (t < 11) {
+    fill(R); dissolve(K, eo(seg(q, 8.95, 9.5)), 80, 45);
+    sphere(138, 88, 34 * grow(9.4), R, true, q); sphere(22, 2, 22 * grow(9.5), R, true, q);
+  } else if (t < 13) {
+    fill(t < 11.32 ? K : R);
+    if (t >= 11.3) sphere(134, 34, 44 * grow(11.2), K, false, q * 1.2);
+    dissolve(K, seg(q, 12.62, 12.98), 0, 45);
+  } else if (t < 16) {
+    fill(K);
+    const a = seg(t, 13.1, 14.4), keep = 1 - seg(q, 14.4, 14.75), n = a * N * 4; g.fillStyle = G;
+    if (keep > 0) for (let i = 0; i < n; i++) { const [x, y] = at(RAWP, i / N / 4), X = Math.floor(x / 24) * 2, Y = Math.floor(y / 24) * 2; if (keep > thr(X / 2, Y / 2)) g.fillRect(X, Y, 2, 2); }
+    tube(io(seg(t, 14.5, 15.5)), 5.6 * (1 - seg(t, 15.9, 16)), q);
+    for (const c of [15, 15.5]) { const [x, y] = at(P, io(seg(c, 14.5, 15.5))); wave(t - c, x / U, y / U, 30, L, .5); }
+  } else if (t < 19) {
+    if (t < 16.5) { fill(K); dissolve(L, eo(seg(q, 15.95, 16.5)), END[0] / U, END[1] / U); }
+    const m = io(seg(t, 17.9, 18.2)), m2 = io(seg(t, 18.5, 18.75)), w = spr(t - 17, 2.6, .55) * (1 - m);
+    wave(t - 16, END[0] / U, 45, 90, R);
+    face(lerp(lerp(END[0] / U, 141, m), 19, m2), lerp(45, 71, m) - 14 * Math.sin(m2 * Math.PI), lerp(27 * spr(t - 15.98, 2.2, .52), 13, m) * (1 + .05 * Math.exp(-Math.max(0, t - 17) * 9) * (t > 17)), lerp(2, 5, clamp(w)), q, t < 16.8 ? -1 : t < 18 ? 0 : t < 18.6 ? -1 : 1, t >= 17.5 && t < 17.8);
+  } else if (t < 26) {
+    const s = (a, f = 2.3, z = .6) => spr(t - a, f, z);
+    fill(R); sphere(128, 70, 74 * grow(19.4), K, false, q);
+    let w = lerp(160, 148, s(19)), h = lerp(90, 78, s(19));
+    w = lerp(w, 124, s(20)); h = lerp(h, 62, s(20));
+    w = lerp(w, 117, s(23)); h = lerp(h, 66, s(23)); w = lerp(w, 76, s(24)); h = lerp(h, 76, s(24)); w = lerp(w, 46, s(25)); h = lerp(h, 82, s(25));
+    const pu = 1 + .045 * Math.exp(-Math.max(0, t - 22) * 9) * (t >= 22);
+    const [x0, , , y1] = card(w * pu, h * pu, 9 * clamp(s(20.5), 0, 1.2), clamp(s(21)), L), fr = lerp(13, lerp(8, 6, s(25)), clamp(s(20)));
+    face(x0 + lerp(19, fr + 4, clamp(s(19))), y1 - lerp(19, fr + 4, clamp(s(19))), fr, 2, q, 1, (t > 21.3 && t < 21.5) || (t > 24.5 && t < 24.7));
+    dissolve(K, seg(q, 25.66, 26), 80, 45);
+  } else if (t < 28) {
+    fill(K); sphere(140, 8, 30 * grow(26), R, true, q); sphere(12, 92, 24 * grow(26.95) * gone(27.5, 27.8), R, true, q);
+  } else {
+    if (t < 28.5) { fill(K); dissolve(L, eo(seg(q, 27.95, 28.5)), 50, 40); }
+    sphere(80, 174, 96 * grow(28.35), R, false, q * .7); wave(t - 28, 50, 40, 130, R);
+  }
+
+  // ---------- Type ----------
+  kin($('h1'), t, -.3, 1.95); kin($('h2'), t, .42, 1.95); kin($('h3'), t, .95, 1.95);
+  if (t >= 2) for (const i of ['h1', 'h2', 'h3']) show($(i), false);
+  kin($('h4'), t, 2, 3.35);
+  kin($('meet'), t, 4.12, 5.8); kin($('hit'), t, 6.15, 7.1);
+  kin($('c1'), t, 13.05, 14.25); kin($('c2'), t, 14.5, 15.72);
+  kin($('f1'), t, 16.12, 17.72); kin($('f2'), t, 16.24, 17.75); kin($('f3'), t, 18, 18.8, .05);
+  for (const c of cards) c.els.forEach((e, i) => kin(e, t, c.a + i * .1, c.b, .05));
+  if (show($('stack'), t >= 25.9 && t < 28)) {
+    kin($('w1'), t, 25.97); kin($('w2'), t, 26.47, 1e9, .05); kin($('w3'), t, 26.97, 1e9, .05);
+    const e = ei(seg(t, 27.45, 27.9)); T($('stack'), 0, 0, Math.max(.001, 1 + .03 * Math.sin(seg(t, 27.3, 27.5) * Math.PI) - e));
+  }
+  kin($('gl'), t, 28.15); kin($('tag'), t, 28.6, 1e9, .04);
+  if (show($('url'), t >= 29)) { const u = spr(t - 29, 2.4, .6); T($('url'), 0, (1 - u) * 50, 1, clamp(u * 2)); }
+
+  // ---------- Auto-zoom: the line itself gets selected, and the camera dives into the selection ----------
+  let cur = null;
+  if (show($('cam'), t >= 9 && t < 11.32)) {
+    kin($('z1'), t, 9.3); const wd = $('z1').querySelectorAll('.w')[1], x = 120 + wd.offsetLeft, w = wd.offsetWidth, y = 405 + 18, h = 252;
+    const sel = Math.round(io(seg(t, 10.1, 10.75)) * w / U) * U, k = seg(t, 10.96, 11.3) ** 3, z = Math.exp(Math.log(26) * k), fx = x + w * .42, fy = y + h * .91; // ends inside plain red
+    $('hl').style.cssText = `left:${x - 6}px;top:${y}px;height:${h}px;width:${Math.min(sel, w) + 12 * (sel > 0)}px`;
+    $('cam').style.transform = `translate(${lerp(fx, W / 2, k) - fx * z}px,${lerp(fy, H / 2, k) - fy * z}px) scale(${z})`;
+    const m = io(seg(t, 9.6, 10.08));
+    cur = [lerp(1660, x + sel, m), lerp(980, y + h * .62, m) - 60 * Math.sin(m * Math.PI), 1, t > 9.55 && t < 10.98];
+  }
+  kin($('z2'), t, 11.3, 12.66); kin($('z3'), t, 11.38, 12.7);
+  if (show($('key'), t >= 12 && t < 12.95)) { const p = spr(t - 12, 2.8, .48), o = ei(seg(t, 12.7, 12.9)); T($('key'), 1345, 640 + (1 - p) * 200 + o * 600, .6 + .4 * p); }
+
+  // ---------- The ball: logo → record button → countdown → logo ----------
+  const dot = $('dot'), pop = a => 1 - .3 * Math.exp(-(t - a) * 10) * Math.cos((t - a) * 24); let d = null;
+  if (t >= 3.95 && t < 6) d = [600, 540, 175 * (t >= 4 ? pop(4) : 1) * (1 + .025 * beat)];
+  else if (t >= 6 && t < 7.5) { const m = io(seg(t, 6, 6.4)), c = io(seg(t, 7.12, 7.46)), pr = seg(t, 6.94, 7) * (1 - spr(t - 7.03, 3, .5)); d = [lerp(600, 960, m), lerp(540, 725, m) - 60 * Math.sin(m * Math.PI) - 185 * c, lerp(lerp(175, 270, m), 190, c) * (1 - .16 * pr)]; }
+  else if (t >= 7.5 && t < 9) {
+    const n = Math.min(2, Math.floor((t - 7.5) / .5)), tn = 7.5 + n * .5, S = [190, 270, 340, 420], p = spr(t - tn, 2.8, .5);
+    d = [960, 540, lerp(lerp(S[n], S[n + 1], spr(t - tn, 2.8, .45)), 1280, ei(seg(t, 8.78, 9)))];
+    $('num').textContent = 3 - n; T($('num'), 0, 0, (.45 + .55 * p) * (1 + 3 * ei(seg(t, 8.78, 9))), clamp(p * 3) * (1 - seg(t, 8.86, 8.98)), `rotate(${(1 - p) * -14}deg)`);
+  } else if (t >= 27.8) d = [600, 480, 175 * (t >= 28 ? pop(28) : lerp(.15, .6, seg(t, 27.8, 28))) * (1 + .02 * Math.sin(Math.max(0, t - 29) * 3))];
+  show($('num'), t >= 7.5 && t < 8.98);
+  if (show(dot, !!d)) T(dot, d[0], d[1], d[2] / 100);
+  // The glint: five pixels light up on the sparkle cue, and run again on the end card
+  GL.forEach((e, i) => { let on = (t >= 4.5 + i * .045 && t < 7) || t >= 28.5 + i * .045; if (t >= 30.5 && t < 30.9) on = (t - 30.5) / .07 >= i + .6 || (t - 30.5) / .07 < i - 4; e.style.opacity = on ? 1 : 0; });
+
+  // ---------- Pixel cursor ----------
+  if (t >= 6.4 && t < 7.4) { const m = io(seg(t, 6.42, 6.92)), o = ei(seg(t, 7.15, 7.4)); cur = [lerp(1700, 1010, m) + 700 * o, lerp(1120, 760, m) - 60 * Math.sin(m * Math.PI) + 300 * o, 1 - .14 * seg(t, 6.94, 7) * (1 - spr(t - 7.03, 3, .5)), true]; }
+  else if (t >= 13.1 && t < 14.5) { const p = at(RAWP, seg(t, 13.1, 14.4)); cur = [p[0], p[1], 1, true]; }
+  else if (t >= 14.5 && t < 16) { const p = at(P, io(seg(t, 14.5, 15.5))); cur = [p[0], p[1], lerp(1, 1.35, spr(t - 14.5)) * (1 - .14 * Math.exp(-Math.abs(t - 15.5) * 18)) * (1 - ei(seg(t, 15.8, 16))), true]; }
+  if (show($('cur'), !!cur && cur[3])) T($('cur'), cur[0] - 6, cur[1] - 6, cur[2]);
+}
+window.render = render;
+render(0);
+</script>
+</body>
+</html>

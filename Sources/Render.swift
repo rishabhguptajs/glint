@@ -67,7 +67,7 @@ enum ZoomLevel: String, CaseIterable, Identifiable {
 }
 
 enum CamBorder: String, CaseIterable, Identifiable {
-    case none = "None", white = "White", accent = "Coral"
+    case none = "None", white = "White", accent = "Red"
     var id: String { rawValue }
 }
 
@@ -369,7 +369,7 @@ final class FrameRenderer {
                                          color: CIColor(red: 0, green: 0, blue: 0, alpha: 0.45))
                 .applyingGaussianBlur(sigma: Double(d * 0.05))
             if bw > 0 {
-                let c = style.camBorder == .white ? CIColor(red: 1, green: 1, blue: 1, alpha: 0.95) : CIColor(red: 1, green: 0.36, blue: 0.24, alpha: 1)
+                let c = style.camBorder == .white ? CIColor(red: 1, green: 1, blue: 1, alpha: 0.95) : (CIColor(color: Theme.accentNS) ?? CIColor(red: 0.94, green: 0.16, blue: 0.12))
                 decor = Self.roundedRect(cr.insetBy(dx: -bw, dy: -bw), radius: rad + bw, color: c).composited(over: decor)
             }
             camDecor = decor

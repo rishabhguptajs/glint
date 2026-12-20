@@ -9,12 +9,8 @@ enum Theme {
     static let text = Color.white.opacity(0.94)
     static let dim = Color.white.opacity(0.5)
     static let faint = Color.white.opacity(0.28)
-    static let accent = Color(red: 1.0, green: 0.36, blue: 0.24)
-    static let accent2 = Color(red: 1.0, green: 0.58, blue: 0.26)
-    static let accentNS = NSColor(red: 1.0, green: 0.36, blue: 0.24, alpha: 1)
-    static var accentGradient: LinearGradient {
-        LinearGradient(colors: [accent, accent2], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
+    static let accentNS = NSColor(srgbRed: 0xF0 / 255, green: 0x28 / 255, blue: 0x1E / 255, alpha: 1)  // #F0281E
+    static let accent = Color(nsColor: accentNS)
 }
 
 struct VisualEffect: NSViewRepresentable {
@@ -40,18 +36,63 @@ struct WindowDragHandle: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {}
 }
 
+/// The logo: a 14×14 pixel ball. `#` is the ball, `o` is the glint.
+enum PixelBall {
+    static let side = 14
+    static let rows = [
+        "....######....",
+        "..##########..",
+        ".############.",
+        ".##oo########.",
+        "##oo##########",
+        "##o###########",
+        "##############",
+        "##############",
+        "##############",
+        "##############",
+        ".############.",
+        ".############.",
+        "..##########..",
+        "....######....",
+    ]
+
+    static func path(_ mark: Character, cell: CGFloat) -> Path {
+        var p = Path()
+        for (y, row) in rows.enumerated() {
+            for (x, c) in row.enumerated() where c == mark {
+                p.addRect(CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell, height: cell))
+            }
+        }
+        return p
+    }
+
+    /// Menu bar version: a template image, with the glint left transparent.
+    static func menuBarImage(_ description: String) -> NSImage {
+        let img = NSImage(size: NSSize(width: side, height: side), flipped: true) { _ in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            ctx.setShouldAntialias(false)
+            ctx.addPath(path("#", cell: 1).cgPath)
+            ctx.setFillColor(.black)
+            ctx.fillPath()
+            return true
+        }
+        img.isTemplate = true
+        img.accessibilityDescription = description
+        return img
+    }
+}
+
+/// Use a multiple of 14 for `size`, so the pixels land on whole points.
 struct GlintMark: View {
-    var size: CGFloat = 26
+    var size: CGFloat = 28
     var body: some View {
-        ZStack {
-            Circle().fill(Theme.accentGradient)
-            Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1)
-            Image(systemName: "sparkle")
-                .font(.system(size: size * 0.5, weight: .bold))
-                .foregroundStyle(.white)
+        Canvas(opaque: false) { ctx, s in
+            let cell = s.width / CGFloat(PixelBall.side)
+            ctx.fill(PixelBall.path("#", cell: cell), with: .color(Theme.accent), style: FillStyle(antialiased: false))
+            ctx.fill(PixelBall.path("o", cell: cell), with: .color(.white), style: FillStyle(antialiased: false))
         }
         .frame(width: size, height: size)
-        .shadow(color: Theme.accent.opacity(0.55), radius: 8, y: 1)
+        .accessibilityLabel("Glint")
     }
 }
 
