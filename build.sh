@@ -15,11 +15,10 @@ fi
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-swiftc -O -swift-version 5 -target arm64-apple-macos15.2 \
+swiftc -O -suppress-warnings -swift-version 5 -target arm64-apple-macos15.2 \
   -module-name Glint \
   Sources/*.swift \
-  -o "$APP/Contents/MacOS/Glint" 2>&1 | grep -v "warning:" | grep -v "^\s*|" || true
-[[ -x "$APP/Contents/MacOS/Glint" ]] || { echo "BUILD FAILED"; exit 1; }
+  -o "$APP/Contents/MacOS/Glint"
 
 # A stable identity keeps macOS privacy permissions across rebuilds (ad-hoc signing resets them).
 if security find-identity -p codesigning | grep -q "Glint Local Signing"; then

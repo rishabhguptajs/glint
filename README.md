@@ -5,9 +5,19 @@
 <h1 align="center">Glint</h1>
 
 <p align="center"><em>Beautiful screen recordings for macOS.</em><br>
-Free, open source, native, and entirely on your Mac.</p>
+A free, open source, local-first alternative to Loom.</p>
 
-<p align="center"><a href="launch/glint-launch.mp4">▶︎ Watch the 19-second intro</a></p>
+<p align="center">
+  <a href="https://github.com/rishabhguptajs/glint/actions/workflows/build.yml"><img src="https://github.com/rishabhguptajs/glint/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-15.2%2B-black.svg" alt="macOS 15.2 or later">
+</p>
+
+<p align="center">
+  <img src="launch/demo.gif" width="800" alt="Animated illustration: Glint zooms in on selected text, then frames the recording on a gradient">
+</p>
+
+<p align="center"><a href="#build-and-install">Install</a> · <a href="#glint-or-loom">Glint or Loom?</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="launch/glint-launch.mp4">Watch the 19-second intro</a></p>
 
 ---
 
@@ -35,12 +45,33 @@ Glint is a menu bar screen recorder that makes your recordings look finished. Re
 
 Everything happens locally. There are no accounts, uploads, watermarks or analytics.
 
+## Glint or Loom?
+
+Glint replaces the recording half of Loom: your screen, voice and camera in one video. It doesn't replace the hosting half. You get an MP4 to post or send wherever you like, not a link.
+
+| | Glint | Loom |
+| --- | --- | --- |
+| Price | Free, MIT licensed | Free plan, plus paid plans |
+| Recording limits | None set by the app | [5 minutes and 25 videos](https://www.loom.com/pricing) on the free plan |
+| Account | Not needed | Needed |
+| Where videos live | On your Mac | Loom's cloud |
+| Screen, mic and webcam bubble | Yes | Yes |
+| Share links, comments, viewer insights | No | Yes |
+| Trimming | Not yet | Paid plans |
+| Platforms | macOS on Apple Silicon | Mac, Windows, iOS and Android |
+
+**Pick Glint** for demos, launch posts and tutorials that you want to look good and keep on your own machine. **Pick Loom** if your team needs links and comments. If you want those and open source, look at [Cap](https://github.com/CapSoftware/Cap).
+
+Loom details checked December 2026. Glint is not affiliated with Loom or Atlassian.
+
 ## Requirements
 
 - macOS 15.2 or later, on Apple Silicon
 - Xcode or the Xcode Command Line Tools (Swift 6)
 
 ## Build and install
+
+There's no prebuilt download yet, so you build Glint from source. It's one script and has no dependencies to install.
 
 ```bash
 git clone https://github.com/rishabhguptajs/glint.git
@@ -99,9 +130,14 @@ Recordings are saved to `~/Movies/Glint/`, and exports to `~/Movies/Glint/Export
 
 ## Known limitations
 
+- There is no trimming, captions or share links.
 - In Window mode, the frame is fixed where the window was when recording started.
 - "Selecting text" is detected from mouse gestures, so dragging a window or file also triggers auto-zoom.
 - macOS may periodically re-confirm screen recording access; that prompt comes from the system.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers building, testing and where things live.
 
 ## License
 
