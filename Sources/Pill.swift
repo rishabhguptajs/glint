@@ -145,7 +145,7 @@ struct PillView: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            GlintMark(size: 26)
+            GlintMark(size: 28)
                 .overlay(WindowDragHandle())
                 .padding(.leading, 4)
                 .help("Drag to move")
@@ -264,9 +264,8 @@ struct PillView: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
-                .background(Capsule().fill(Theme.accentGradient))
+                .background(Capsule().fill(Theme.accent))
                 .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
-                .shadow(color: Theme.accent.opacity(0.45), radius: 10, y: 2)
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -292,7 +291,7 @@ struct PillView: View {
             Text("Recording in").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.dim)
             Text("\(n)")
                 .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundStyle(Theme.accentGradient)
+                .foregroundStyle(Theme.accent)
                 .contentTransition(.numericText(countsDown: true))
                 .frame(width: 22)
             cancelButton

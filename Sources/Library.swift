@@ -246,7 +246,7 @@ struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                GlintMark(size: 24)
+                GlintMark(size: 28)
                 Text("Glint").font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
                 Spacer()
                 Text("\(m.items.count)")
@@ -271,7 +271,7 @@ struct Sidebar: View {
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14).frame(height: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accentGradient))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -354,7 +354,7 @@ struct RecordingCard: View {
 struct EmptyState: View {
     var body: some View {
         VStack(spacing: 14) {
-            GlintMark(size: 54)
+            GlintMark(size: 56)
             Text("No recordings yet").font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.text)
             Text("Press ⌥⇧R anywhere, or hit Record in the floating bar.")
                 .font(.system(size: 13)).foregroundStyle(Theme.dim)
@@ -713,7 +713,7 @@ struct Inspector: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.white.opacity(0.08))
-                            Capsule().fill(Theme.accentGradient).frame(width: max(6, g.size.width * p))
+                            Capsule().fill(Theme.accent).frame(width: max(6, g.size.width * p))
                         }
                     }
                     .frame(height: 6)
@@ -758,14 +758,13 @@ struct Inspector: View {
 
                 Button { m.export() } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "square.and.arrow.up")
                         Text("Export MP4").font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity).frame(height: 40)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.accentGradient))
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.accent))
                     .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(.white.opacity(0.2)))
-                    .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 3)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

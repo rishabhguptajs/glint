@@ -14,10 +14,10 @@ A free, open source, local-first alternative to Loom.</p>
 </p>
 
 <p align="center">
-  <img src="launch/demo.gif" width="800" alt="Animated illustration: Glint zooms in on selected text, then frames the recording on a gradient">
+  <img src="launch/demo.gif" width="800" alt="Glint launch film in red, black and white pixel art: hit record, select text and it zooms in, smooth the cursor, add your face, then frame it for every feed">
 </p>
 
-<p align="center"><a href="#build-and-install">Install</a> · <a href="#glint-or-loom">Glint or Loom?</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="launch/glint-launch.mp4">Watch the 19-second intro</a></p>
+<p align="center"><a href="#build-and-install">Install</a> · <a href="#glint-or-loom">Glint or Loom?</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="launch/glint-launch-30s.mp4">Watch the 32-second film with sound</a></p>
 
 ---
 
@@ -102,7 +102,7 @@ On first launch Glint asks for everything it needs, once:
 
 ## Using it
 
-1. Click **◉** in the menu bar, or use the floating control bar.
+1. Click the pixel ball in the menu bar, or use the floating control bar.
 2. Pick **Full screen**, **Window** or **Area**, and toggle the mic, system audio and camera.
 3. Open the **wand** menu for auto-zoom, smooth cursor, click highlights and shortcut badges.
 4. Press **Record** (or **⌥⇧R**). Press it again to stop.
@@ -126,7 +126,7 @@ Recordings are saved to `~/Movies/Glint/`, and exports to `~/Movies/Glint/Export
 | `Sources/Render.swift` | Zoom/cursor motion, frame renderer, compositor, export |
 | `Sources/Pill.swift` | Floating control bar |
 | `Sources/Library.swift` | Library and editor window |
-| `launch/` | The intro video (`video.html`, rendered with `node render.mjs`) |
+| `launch/` | The launch film (`launch-30s.html`, with sound from `audio.mjs`; render commands are at the top of the page) and the earlier intro (`video.html`) |
 
 ## Known limitations
 
